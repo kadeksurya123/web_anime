@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Genre Anime — AniVerse</title>
+    <meta name="description"
+        content="Jelajahi anime berdasarkan genre favoritmu di AniVerse — Action, Romance, Comedy, dan lainnya." />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { outfit: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        dark: { 900: '#0a0a0f', 800: '#0f0f1a', 700: '#161625', 600: '#1e1e30', 500: '#28283d' },
+                        neon: { purple: '#a855f7', blue: '#3b82f6', pink: '#ec4899', cyan: '#06b6d4' },
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0a0a0f;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #a855f7, #3b82f6);
+            border-radius: 10px;
+        }
+
+        .glass {
+            background: rgba(15, 15, 26, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(168, 85, 247, 0.12);
+        }
+
+        .glass-card {
+            background: rgba(22, 22, 37, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(168, 85, 247, 0.1);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #a855f7, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-neon {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.35), 0 0 60px rgba(168, 85, 247, 0.1);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .btn-neon:hover {
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.55), 0 0 80px rgba(168, 85, 247, 0.2);
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .ambient-glow {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #1e1e30 25%, #28283d 50%, #1e1e30 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .section-line {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #a855f7, #3b82f6);
+            border-radius: 2px;
+        }
+
+        .search-bar:focus-within {
+            box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.4);
+            border-color: rgba(168, 85, 247, 0.5);
+        }
+
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+
+        .nav-link {
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #a855f7, #3b82f6);
+            transition: width 0.3s ease;
+            border-radius: 1px;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Genre chip */
+        .genre-chip {
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .genre-chip::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(59, 130, 246, 0.15));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .genre-chip:hover::before {
+            opacity: 1;
+        }
+
+        .genre-chip:hover {
+            transform: translateY(-4px) scale(1.04);
+            border-color: rgba(168, 85, 247, 0.4);
+            box-shadow: 0 8px 30px rgba(168, 85, 247, 0.15), 0 0 20px rgba(168, 85, 247, 0.08);
+        }
+
+        .genre-chip.active {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(59, 130, 246, 0.2));
+            border-color: rgba(168, 85, 247, 0.5);
+            box-shadow: 0 8px 30px rgba(168, 85, 247, 0.2);
+        }
+
+        /* Anime card */
+        .anime-card {
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .anime-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(168, 85, 247, 0.2), 0 0 30px rgba(168, 85, 247, 0.1);
+            border-color: rgba(168, 85, 247, 0.35);
+        }
+
+        .anime-card:hover .card-img {
+            transform: scale(1.12);
+        }
+
+        .anime-card:hover .card-overlay {
+            opacity: 1;
+        }
+
+        .anime-card:hover .card-play-btn {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .card-img {
+            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .card-overlay {
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .card-play-btn {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.7);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Genre emoji icons */
+        .genre-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(59, 130, 246, 0.1));
+            flex-shrink: 0;
+        }
+
+        /* Pagination */
+        .page-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(22, 22, 37, 0.6);
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .page-btn:hover {
+            background: rgba(168, 85, 247, 0.15);
+            color: white;
+            border-color: rgba(168, 85, 247, 0.3);
+        }
+
+        .page-btn.active {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body class="font-outfit">
+
+    <!-- Ambient Glows -->
+    <div class="ambient-glow" style="top: -100px; left: -100px; background: #a855f7;"></div>
+    <div class="ambient-glow" style="top: 40%; right: -150px; background: #3b82f6;"></div>
+    <div class="ambient-glow" style="bottom: -100px; left: 30%; background: #06b6d4;"></div>
+
+    <!-- ========== NAVBAR ========== -->
+    <nav class="fixed top-0 left-0 w-full z-50 glass transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 lg:h-[72px]">
+                <a href="index.html" class="flex items-center gap-2 group">
+                    <div
+                        class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center shadow-lg shadow-purple-500/20 group-hover:shadow-purple-500/40 transition-shadow">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                    </div>
+                    <span class="text-xl font-extrabold gradient-text tracking-tight">AniVerse</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html"
+                        class="nav-link text-sm font-medium text-white/50 hover:text-white transition-colors">Home</a>
+                    <a href="search.html"
+                        class="nav-link text-sm font-medium text-white/50 hover:text-white transition-colors">Search</a>
+                    <a href="genre.html"
+                        class="nav-link text-sm font-medium text-white/90 hover:text-white transition-colors">Genre</a>
+                </div>
+                <div class="hidden md:flex items-center">
+                    <form id="navSearchForm"
+                        class="search-bar flex items-center gap-2 bg-dark-700/80 border border-white/5 rounded-full px-4 py-2 transition-all duration-300">
+                        <svg class="w-4 h-4 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="text" id="navSearchInput" placeholder="Cari anime..."
+                            class="bg-transparent border-none outline-none text-sm text-white/80 placeholder-white/30 w-40" />
+                    </form>
+                </div>
+                <button id="menuBtn" class="md:hidden flex flex-col gap-1.5 p-2 group" aria-label="Toggle menu">
+                    <span class="w-6 h-0.5 bg-white/70 rounded-full transition-all group-hover:bg-purple-400"></span>
+                    <span class="w-4 h-0.5 bg-white/70 rounded-full transition-all group-hover:bg-purple-400"></span>
+                    <span class="w-5 h-0.5 bg-white/70 rounded-full transition-all group-hover:bg-purple-400"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu fixed top-0 right-0 w-72 h-full z-[60] glass flex flex-col">
+        <div class="flex items-center justify-between p-5 border-b border-white/5">
+            <span class="text-lg font-bold gradient-text">Menu</span>
+            <button id="closeMenuBtn"
+                class="w-8 h-8 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 transition-colors"
+                aria-label="Close menu">
+                <svg class="w-5 h-5 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="flex flex-col gap-1 p-4">
+            <a href="index.html"
+                class="px-4 py-3 rounded-xl text-white/50 hover:bg-purple-500/10 hover:text-purple-400 transition-all font-medium">🏠
+                Home</a>
+            <a href="search.html"
+                class="px-4 py-3 rounded-xl text-white/50 hover:bg-purple-500/10 hover:text-purple-400 transition-all font-medium">🔍
+                Search</a>
+            <a href="genre.html"
+                class="px-4 py-3 rounded-xl text-white/90 hover:bg-purple-500/10 hover:text-purple-400 transition-all font-medium">🎭
+                Genre</a>
+        </div>
+    </div>
+    <div id="menuOverlay"
+        class="fixed inset-0 bg-black/60 z-[55] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+
+    <!-- ========== HERO ========== -->
+    <section class="relative pt-28 pb-14 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-purple-900/10 via-transparent to-transparent"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div
+                class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 mb-6">
+                <span class="text-lg">🎭</span>
+                <span class="text-xs font-semibold text-purple-300 uppercase tracking-wider">Jelajahi Genre</span>
+            </div>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white mb-4">
+                Temukan <span class="gradient-text">Genre</span> Favoritmu
+            </h1>
+            <p class="text-base sm:text-lg text-white/40 max-w-xl mx-auto">Pilih genre anime yang ingin kamu tonton —
+                dari Action hingga Slice of Life, semua ada di sini.</p>
+        </div>
+    </section>
+
+
+    <!-- ========== GENRE GRID ========== -->
+    <section class="relative z-10 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div id="genreGrid"
+                class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
+            </div>
+            <div id="genreLoading"
+                class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
+            </div>
+            <div id="genreError" class="hidden flex-col items-center py-20 text-center">
+                <div class="text-5xl mb-4 opacity-50">😵</div>
+                <h2 class="text-xl font-bold text-white mb-2">Gagal Memuat Genre</h2>
+                <p class="text-white/40 text-sm mb-6">Periksa koneksi internet kamu.</p>
+                <button onclick="loadGenres()"
+                    class="btn-neon px-6 py-2.5 rounded-xl text-white text-sm font-semibold">🔄 Coba Lagi</button>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ========== ANIME BY GENRE ========== -->
+    <section id="genreAnimeSection" class="relative z-10 py-12 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Section Header -->
+            <div class="flex items-end justify-between mb-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="text-2xl" id="genreAnimeIcon">🎬</span>
+                        <h2 class="text-2xl md:text-3xl font-bold text-white">Anime <span id="genreAnimeTitle"
+                                class="gradient-text"></span></h2>
+                    </div>
+                    <div class="section-line mt-2"></div>
+                    <p class="text-sm text-white/40 mt-3" id="genreAnimeSubtitle"></p>
+                </div>
+                <button onclick="closeGenreAnime()"
+                    class="flex items-center gap-2 text-sm text-white/40 hover:text-purple-400 transition-colors font-medium">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                    Tutup
+                </button>
+            </div>
+
+            <!-- Anime Grid -->
+            <div id="genreAnimeGrid"
+                class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6"></div>
+
+            <!-- Loading -->
+            <div id="genreAnimeLoading"
+                class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6"></div>
+
+            <!-- Error -->
+            <div id="genreAnimeError" class="hidden flex-col items-center py-16 text-center">
+                <div class="text-4xl mb-3 opacity-50">😵</div>
+                <p class="text-white/40 text-sm mb-4">Gagal memuat anime.</p>
+                <button id="retryGenreAnime" class="btn-neon px-5 py-2 rounded-xl text-white text-sm font-semibold">🔄
+                    Coba Lagi</button>
+            </div>
+
+            <!-- Pagination -->
+            <div id="paginationContainer" class="hidden flex items-center justify-center gap-2 mt-10"></div>
+        </div>
+    </section>
+
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="relative z-10 border-t border-white/5 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-2">
+                    <div
+                        class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold gradient-text">AniVerse</span>
+                </div>
+                <p class="text-xs text-white/30 text-center">&copy; 2026 AniVerse. Data dari <a
+                        href="https://www.sankavollerei.com" target="_blank"
+                        class="text-purple-400/60 hover:text-purple-400 transition-colors">sankavollerei.com</a></p>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script>
+        const API_BASE = 'https://www.sankavollerei.com/anime';
+        const $ = id => document.getElementById(id);
+
+        // DOM
+        const genreGrid = $('genreGrid');
+        const genreLoading = $('genreLoading');
+        const genreError = $('genreError');
+        const genreAnimeSection = $('genreAnimeSection');
+        const genreAnimeGrid = $('genreAnimeGrid');
+        const genreAnimeLoading = $('genreAnimeLoading');
+        const genreAnimeError = $('genreAnimeError');
+        const genreAnimeTitle = $('genreAnimeTitle');
+        const genreAnimeSubtitle = $('genreAnimeSubtitle');
+        const paginationContainer = $('paginationContainer');
+        const retryGenreAnime = $('retryGenreAnime');
+        const menuBtn = $('menuBtn');
+        const closeMenuBtn = $('closeMenuBtn');
+        const mobileMenu = $('mobileMenu');
+        const menuOverlay = $('menuOverlay');
+        const navSearchForm = $('navSearchForm');
+        const navSearchInput = $('navSearchInput');
+
+        // Genre emoji map
+        const genreEmojis = {
+            action: '⚔️', adventure: '🧭', comedy: '😂', demons: '👹', drama: '🎭',
+            ecchi: '💋', fantasy: '🧙', game: '🎮', harem: '💕', historical: '🏛️',
+            horror: '👻', josei: '👩', kids: '🧒', magic: '✨', martial: '🥋',
+            mecha: '🤖', military: '🎖️', music: '🎵', mystery: '🔍', parody: '🤡',
+            police: '🚔', psychological: '🧠', romance: '❤️', samurai: '⛩️',
+            school: '🏫', 'sci-fi': '🚀', seinen: '👨', shoujo: '👧', shounen: '💪',
+            'slice-of-life': '🌸', space: '🌌', sports: '⚽', 'super-power': '💥',
+            supernatural: '👁️', thriller: '😱', vampire: '🧛', default: '🎬',
+        };
+
+        function getEmoji(genreId) {
+            const key = genreId.toLowerCase().replace(/ /g, '-');
+            for (const [k, v] of Object.entries(genreEmojis)) {
+                if (key.includes(k)) return v;
+            }
+            return genreEmojis.default;
+        }
+
+        // Mobile menu
+        menuBtn.addEventListener('click', () => { mobileMenu.classList.add('open'); menuOverlay.classList.remove('opacity-0', 'pointer-events-none'); menuOverlay.classList.add('opacity-100', 'pointer-events-auto'); document.body.style.overflow = 'hidden'; });
+        function closeMobileMenu() { mobileMenu.classList.remove('open'); menuOverlay.classList.add('opacity-0', 'pointer-events-none'); menuOverlay.classList.remove('opacity-100', 'pointer-events-auto'); document.body.style.overflow = ''; }
+        closeMenuBtn.addEventListener('click', closeMobileMenu);
+        menuOverlay.addEventListener('click', closeMobileMenu);
+
+        // Nav search
+        navSearchForm.addEventListener('submit', (e) => { e.preventDefault(); const q = navSearchInput.value.trim(); if (q) window.location.href = `search.html?q=${encodeURIComponent(q)}`; });
+
+        // State
+        let currentGenreId = null;
+        let currentPage = 1;
+
+        // ===== GENRE SKELETONS =====
+        function showGenreSkeletons() {
+            genreLoading.innerHTML = Array(18).fill('').map(() =>
+                `<div class="skeleton h-20 rounded-2xl"></div>`
+            ).join('');
+            genreLoading.classList.remove('hidden');
+        }
+
+        function showAnimeSkeletons() {
+            genreAnimeLoading.innerHTML = Array(10).fill('').map(() =>
+                `<div class="glass-card rounded-2xl overflow-hidden"><div class="skeleton aspect-[3/4] w-full"></div><div class="p-3 space-y-2"><div class="skeleton h-4 w-3/4 rounded"></div><div class="skeleton h-3 w-1/2 rounded"></div></div></div>`
+            ).join('');
+            genreAnimeLoading.classList.remove('hidden');
+            genreAnimeLoading.style.display = 'grid';
+        }
+
+        // ===== GENRE CHIP =====
+        function createGenreChip(genre, index) {
+            const emoji = getEmoji(genre.genreId);
+            return `
+        <button onclick="selectGenre('${genre.genreId}', '${genre.title.replace(/'/g, "\\'")}')"
+          class="genre-chip glass-card rounded-2xl p-4 flex items-center gap-3 text-left animate-fade-in-up"
+          style="animation-delay: ${Math.min(index * 0.03, 0.8)}s;"
+          data-genre-id="${genre.genreId}"
+          id="chip-${genre.genreId}"
+        >
+          <div class="genre-icon">${emoji}</div>
+          <span class="text-sm font-semibold text-white/80">${genre.title}</span>
+        </button>`;
+        }
+
+        // ===== ANIME CARD =====
+        function createAnimeCard(anime, index) {
+            const delay = Math.min(index * 0.04, 0.6);
+            return `
+        <a href="detail.html?id=${anime.animeId}" class="anime-card glass-card rounded-2xl overflow-hidden cursor-pointer block animate-fade-in-up" style="animation-delay: ${delay}s;">
+          <div class="relative aspect-[3/4] overflow-hidden">
+            <img src="${anime.poster}" alt="${anime.title}" loading="lazy" class="card-img w-full h-full object-cover"
+              onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22><rect fill=%22%231e1e30%22 width=%22300%22 height=%22400%22/><text fill=%22%23ffffff30%22 font-family=%22sans-serif%22 font-size=%2216%22 text-anchor=%22middle%22 x=%22150%22 y=%22200%22>No Image</text></svg>'" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+            <div class="card-overlay absolute inset-0 bg-purple-500/10"></div>
+            <div class="card-play-btn absolute top-1/2 left-1/2 w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/20">
+              <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            ${anime.score ? `<div class="absolute top-2.5 left-2.5"><span class="text-[10px] font-bold text-white px-2.5 py-1 rounded-lg shadow-lg" style="background: linear-gradient(135deg, rgba(234,179,8,0.9), rgba(245,158,11,0.9));">⭐ ${anime.score}</span></div>` : ''}
+            ${anime.episodes ? `<div class="absolute top-2.5 right-2.5"><span class="text-[10px] font-bold text-white px-2 py-1 rounded-lg" style="background: rgba(168,85,247,0.85);">${anime.episodes} EP</span></div>` : ''}
+          </div>
+          <div class="p-3">
+            <h3 class="text-sm font-semibold text-white/90 leading-snug line-clamp-2">${anime.title}</h3>
+            ${anime.studios ? `<p class="text-[11px] text-white/30 mt-1 truncate">${anime.studios}</p>` : ''}
+          </div>
+        </a>`;
+        }
+
+        // ===== PAGINATION =====
+        function renderPagination(pagination) {
+            if (!pagination || pagination.totalPages <= 1) {
+                paginationContainer.classList.add('hidden');
+                return;
+            }
+
+            const { currentPage: cp, totalPages } = pagination;
+            let html = '';
+
+            // Prev
+            html += `<button class="page-btn" onclick="loadGenreAnime('${currentGenreId}', ${cp - 1})" ${cp <= 1 ? 'disabled' : ''}>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </button>`;
+
+            // Page numbers
+            const maxVisible = 5;
+            let start = Math.max(1, cp - Math.floor(maxVisible / 2));
+            let end = Math.min(totalPages, start + maxVisible - 1);
+            if (end - start < maxVisible - 1) start = Math.max(1, end - maxVisible + 1);
+
+            if (start > 1) {
+                html += `<button class="page-btn" onclick="loadGenreAnime('${currentGenreId}', 1)">1</button>`;
+                if (start > 2) html += `<span class="text-white/20 text-xs px-1">•••</span>`;
+            }
+
+            for (let i = start; i <= end; i++) {
+                html += `<button class="page-btn ${i === cp ? 'active' : ''}" onclick="loadGenreAnime('${currentGenreId}', ${i})">${i}</button>`;
+            }
+
+            if (end < totalPages) {
+                if (end < totalPages - 1) html += `<span class="text-white/20 text-xs px-1">•••</span>`;
+                html += `<button class="page-btn" onclick="loadGenreAnime('${currentGenreId}', ${totalPages})">${totalPages}</button>`;
+            }
+
+            // Next
+            html += `<button class="page-btn" onclick="loadGenreAnime('${currentGenreId}', ${cp + 1})" ${cp >= totalPages ? 'disabled' : ''}>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </button>`;
+
+            paginationContainer.innerHTML = html;
+            paginationContainer.classList.remove('hidden');
+            paginationContainer.style.display = 'flex';
+        }
+
+        // ===== LOAD GENRES =====
+        async function loadGenres() {
+            genreGrid.innerHTML = '';
+            genreError.classList.add('hidden');
+            genreError.classList.remove('flex');
+            showGenreSkeletons();
+
+            try {
+                const res = await fetch(`${API_BASE}/genre`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                if (!json.data?.genreList) throw new Error('Invalid response');
+
+                genreLoading.classList.add('hidden');
+                genreGrid.innerHTML = json.data.genreList.map((g, i) => createGenreChip(g, i)).join('');
+
+                // Check URL for pre-selected genre
+                const params = new URLSearchParams(window.location.search);
+                const preGenre = params.get('id');
+                const preTitle = params.get('title');
+                if (preGenre) {
+                    selectGenre(preGenre, preTitle || preGenre);
+                }
+
+            } catch (err) {
+                console.error('Genre fetch error:', err);
+                genreLoading.classList.add('hidden');
+                genreError.classList.remove('hidden');
+                genreError.classList.add('flex');
+            }
+        }
+
+        // ===== SELECT GENRE =====
+        function selectGenre(genreId, title) {
+            // Highlight active chip
+            document.querySelectorAll('.genre-chip').forEach(c => c.classList.remove('active'));
+            const activeChip = document.getElementById(`chip-${genreId}`);
+            if (activeChip) activeChip.classList.add('active');
+
+            currentGenreId = genreId;
+            genreAnimeTitle.textContent = title;
+            genreAnimeSubtitle.textContent = `Anime dengan genre ${title}`;
+
+            // Update URL without reload
+            const url = new URL(window.location);
+            url.searchParams.set('id', genreId);
+            url.searchParams.set('title', title);
+            window.history.pushState({}, '', url);
+
+            // Load anime
+            loadGenreAnime(genreId, 1);
+
+            // Scroll to section
+            setTimeout(() => {
+                genreAnimeSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 200);
+        }
+
+        // ===== CLOSE GENRE ANIME =====
+        function closeGenreAnime() {
+            genreAnimeSection.classList.add('hidden');
+            document.querySelectorAll('.genre-chip').forEach(c => c.classList.remove('active'));
+            currentGenreId = null;
+            const url = new URL(window.location);
+            url.searchParams.delete('id');
+            url.searchParams.delete('title');
+            window.history.pushState({}, '', url);
+        }
+
+        // ===== LOAD GENRE ANIME =====
+        async function loadGenreAnime(genreId, page = 1) {
+            currentPage = page;
+            genreAnimeSection.classList.remove('hidden');
+            genreAnimeGrid.innerHTML = '';
+            genreAnimeError.classList.add('hidden');
+            genreAnimeError.classList.remove('flex');
+            paginationContainer.classList.add('hidden');
+            showAnimeSkeletons();
+
+            // Update retry button
+            retryGenreAnime.onclick = () => loadGenreAnime(genreId, page);
+
+            try {
+                const url = page > 1 ? `${API_BASE}/genre/${genreId}/page/${page}` : `${API_BASE}/genre/${genreId}`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                if (!json.data) throw new Error('Invalid response');
+
+                genreAnimeLoading.classList.add('hidden');
+                genreAnimeLoading.style.display = 'none';
+
+                const animeList = json.data.animeList || [];
+                if (animeList.length === 0) {
+                    genreAnimeGrid.innerHTML = `
+            <div class="col-span-full flex flex-col items-center py-16 text-center">
+              <div class="text-5xl mb-3">🤷</div>
+              <p class="text-white/40 text-sm">Belum ada anime untuk genre ini</p>
+            </div>`;
+                    return;
+                }
+
+                genreAnimeGrid.innerHTML = animeList.map((a, i) => createAnimeCard(a, i)).join('');
+
+                // Pagination
+                renderPagination(json.pagination);
+
+            } catch (err) {
+                console.error('Genre anime fetch error:', err);
+                genreAnimeLoading.classList.add('hidden');
+                genreAnimeLoading.style.display = 'none';
+                genreAnimeError.classList.remove('hidden');
+                genreAnimeError.classList.add('flex');
+            }
+        }
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', loadGenres);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Detail Anime — AniVerse</title>
+    <meta name="description"
+        content="Lihat detail lengkap anime di AniVerse — sinopsis, daftar episode, genre, dan rekomendasi." />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { outfit: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        dark: { 900: '#0a0a0f', 800: '#0f0f1a', 700: '#161625', 600: '#1e1e30', 500: '#28283d' },
+                        neon: { purple: '#a855f7', blue: '#3b82f6', pink: '#ec4899', cyan: '#06b6d4' },
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0a0a0f;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #a855f7, #3b82f6);
+            border-radius: 10px;
+        }
+
+        .glass {
+            background: rgba(15, 15, 26, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(168, 85, 247, 0.12);
+        }
+
+        .glass-card {
+            background: rgba(22, 22, 37, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(168, 85, 247, 0.1);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #a855f7, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-neon {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.35), 0 0 60px rgba(168, 85, 247, 0.1);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .btn-neon:hover {
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.55), 0 0 80px rgba(168, 85, 247, 0.2);
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .ambient-glow {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #1e1e30 25%, #28283d 50%, #1e1e30 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .section-line {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #a855f7, #3b82f6);
+            border-radius: 2px;
+        }
+
+        .hero-detail-gradient {
+            background: linear-gradient(to right, rgba(10, 10, 15, 1) 0%, rgba(10, 10, 15, 0.95) 30%, rgba(10, 10, 15, 0.7) 55%, rgba(10, 10, 15, 0.3) 80%, rgba(10, 10, 15, 0.1) 100%);
+        }
+
+        .hero-detail-gradient-bottom {
+            background: linear-gradient(to top, rgba(10, 10, 15, 1) 0%, transparent 100%);
+        }
+
+        .nav-link {
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #a855f7, #3b82f6);
+            transition: width 0.3s ease;
+            border-radius: 1px;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+
+        .genre-chip {
+            transition: all 0.3s ease;
+        }
+
+        .genre-chip:hover {
+            background: rgba(168, 85, 247, 0.25);
+            border-color: rgba(168, 85, 247, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .episode-row {
+            transition: all 0.3s ease;
+        }
+
+        .episode-row:hover {
+            background: rgba(168, 85, 247, 0.08);
+            border-color: rgba(168, 85, 247, 0.3);
+        }
+
+        .anime-card {
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .anime-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(168, 85, 247, 0.2), 0 0 30px rgba(168, 85, 247, 0.1);
+            border-color: rgba(168, 85, 247, 0.35);
+        }
+
+        .anime-card:hover .card-img {
+            transform: scale(1.12);
+        }
+
+        .card-img {
+            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .info-item {
+            border-left: 2px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .poster-glow {
+            box-shadow: 0 20px 60px rgba(168, 85, 247, 0.15), 0 0 40px rgba(168, 85, 247, 0.08);
+        }
+
+        .search-bar:focus-within {
+            box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.4);
+            border-color: rgba(168, 85, 247, 0.5);
+        }
+    </style>
+</head>
+
+<body class="font-outfit">
+
+    <!-- Ambient Glows -->
+    <div class="ambient-glow" style="top: -100px; left: -100px; background: #a855f7;"></div>
+    <div class="ambient-glow" style="top: 40%; right: -150px; background: #3b82f6;"></div>
+    <div class="ambient-glow" style="bottom: -100px; left: 30%; background: #06b6d4;"></div>
+
+    <!-- ========== NAVBAR ========== -->
+    <nav class="fixed top-0 left-0 w-full z-50 glass transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 lg:h-[72px]">
+                <a href="index.html" class="flex items-center gap-2 group">
+                    <div
+                        class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center shadow-lg shadow-purple-500/20 group-hover:shadow-purple-500/40 transition-shadow">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                    </div>
+                    <span class="text-xl font-extrabold gradient-text tracking-tight">AniVerse</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html"
+                        class="nav-link text-sm font-medium text-white/50 hover:text-white transition-colors">Home</a>
+                    <a href="search.html"
+                        class="nav-link text-sm font-medium text-white/50 hover:text-white transition-colors">Search</a>
+                    <a href="genre.html"
+                        class="nav-link text-sm font-medium text-white/50 hover:text-white transition-colors">Genre</a>
+                </div>
+                <!-- Desktop Search -->
+                <div class="hidden md:flex items-center">
+                    <form id="navSearchForm"
+                        class="search-bar flex items-center gap-2 bg-dark-700/80 border border-white/5 rounded-full px-4 py-2 transition-all duration-300">
+                        <svg class="w-4 h-4 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="text" id="navSearchInput" placeholder="Cari anime..."
+                            class="bg-transparent border-none outline-none text-sm text-white/80 placeholder-white/30 w-40" />
+                    </form>
+                </div>
+                <button id="menuBtn" class="md:hidden flex flex-col gap-1.5 p-2 group" aria-label="Toggle menu">
+                    <span class="w-6 h-0.5 bg-white/70 rounded-full transition-all group-hover:bg-purple-400"></span>
+                    <span class="w-4 h-0.5 bg-white/70 rounded-full transition-all group-hover:bg-purple-400"></span>
+                    <span class="w-5 h-0.5 bg-white/70 rounded-full transition-all group-hover:bg-purple-400"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu fixed top-0 right-0 w-72 h-full z-[60] glass flex flex-col">
+        <div class="flex items-center justify-between p-5 border-b border-white/5">
+            <span class="text-lg font-bold gradient-text">Menu</span>
+            <button id="closeMenuBtn"
+                class="w-8 h-8 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 transition-colors"
+                aria-label="Close menu">
+                <svg class="w-5 h-5 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="flex flex-col gap-1 p-4">
+            <a href="index.html"
+                class="px-4 py-3 rounded-xl text-white/50 hover:bg-purple-500/10 hover:text-purple-400 transition-all font-medium">🏠
+                Home</a>
+            <a href="search.html"
+                class="px-4 py-3 rounded-xl text-white/50 hover:bg-purple-500/10 hover:text-purple-400 transition-all font-medium">🔍
+                Search</a>
+            <a href="genre.html"
+                class="px-4 py-3 rounded-xl text-white/50 hover:bg-purple-500/10 hover:text-purple-400 transition-all font-medium">🎭
+                Genre</a>
+        </div>
+    </div>
+    <div id="menuOverlay"
+        class="fixed inset-0 bg-black/60 z-[55] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main id="mainContent">
+
+        <!-- Loading Skeleton -->
+        <div id="loadingState" class="pt-24 pb-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row gap-8 mb-12">
+                    <div class="skeleton w-full md:w-72 aspect-[3/4] rounded-2xl flex-shrink-0"></div>
+                    <div class="flex-1 space-y-4 pt-4">
+                        <div class="skeleton h-8 w-3/4 rounded-lg"></div>
+                        <div class="skeleton h-5 w-1/2 rounded"></div>
+                        <div class="skeleton h-4 w-full rounded"></div>
+                        <div class="skeleton h-4 w-5/6 rounded"></div>
+                        <div class="skeleton h-4 w-2/3 rounded"></div>
+                        <div class="flex gap-3 mt-6">
+                            <div class="skeleton h-10 w-32 rounded-xl"></div>
+                            <div class="skeleton h-10 w-32 rounded-xl"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="hidden pt-32 pb-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
+                <div class="w-24 h-24 rounded-full bg-red-500/10 flex items-center justify-center mb-6">
+                    <svg class="w-12 h-12 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-3">Anime Tidak Ditemukan</h2>
+                <p class="text-white/40 max-w-md mb-8">Maaf, anime yang kamu cari tidak ada atau terjadi kesalahan saat
+                    memuat data.</p>
+                <div class="flex gap-4">
+                    <a href="index.html"
+                        class="px-6 py-3 rounded-xl border border-white/10 text-white/70 hover:text-white hover:border-white/20 hover:bg-white/5 font-semibold text-sm transition-all">←
+                        Kembali</a>
+                    <button onclick="loadAnimeDetail()"
+                        class="btn-neon px-6 py-3 rounded-xl text-white text-sm font-semibold">🔄 Coba Lagi</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Anime Detail Content (rendered dynamically) -->
+        <div id="detailContent" class="hidden"></div>
+
+    </main>
+
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="relative z-10 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-2">
+                    <div
+                        class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold gradient-text">AniVerse</span>
+                </div>
+                <p class="text-xs text-white/30 text-center">
+                    &copy; 2026 AniVerse. Data dari <a href="https://www.sankavollerei.com" target="_blank"
+                        class="text-purple-400/60 hover:text-purple-400 transition-colors">sankavollerei.com</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script>
+        const API_BASE = 'https://www.sankavollerei.com/anime';
+
+        // DOM
+        const loadingStateEl = document.getElementById('loadingState');
+        const errorStateEl = document.getElementById('errorState');
+        const detailContent = document.getElementById('detailContent');
+        const menuBtn = document.getElementById('menuBtn');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const menuOverlay = document.getElementById('menuOverlay');
+        const navSearchForm = document.getElementById('navSearchForm');
+        const navSearchInput = document.getElementById('navSearchInput');
+
+        // Mobile menu
+        menuBtn.addEventListener('click', () => { mobileMenu.classList.add('open'); menuOverlay.classList.replace('opacity-0', 'opacity-100'); menuOverlay.classList.replace('pointer-events-none', 'pointer-events-auto'); document.body.style.overflow = 'hidden'; });
+        closeMenuBtn.addEventListener('click', closeMobileMenu);
+        menuOverlay.addEventListener('click', closeMobileMenu);
+        function closeMobileMenu() { mobileMenu.classList.remove('open'); menuOverlay.classList.replace('opacity-100', 'opacity-0'); menuOverlay.classList.replace('pointer-events-auto', 'pointer-events-none'); document.body.style.overflow = ''; }
+
+        // Nav search
+        navSearchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const q = navSearchInput.value.trim();
+            if (q) window.location.href = `search.html?q=${encodeURIComponent(q)}`;
+        });
+
+        // Get anime ID from URL
+        function getAnimeId() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+
+        // Status color helper
+        function statusColor(status) {
+            if (!status) return 'bg-gray-500/80';
+            const s = status.toLowerCase();
+            if (s === 'ongoing') return 'bg-green-500/90';
+            if (s === 'completed' || s === 'complete') return 'bg-blue-500/90';
+            return 'bg-gray-500/80';
+        }
+
+        // Build detail HTML
+        function renderDetail(data) {
+            const synopsisText = (data.synopsis?.paragraphs || []).join('<br><br>') || 'Sinopsis belum tersedia untuk anime ini.';
+
+            const genreChips = (data.genreList || []).map(g => `
+        <a href="search.html?q=${encodeURIComponent(g.title)}" class="genre-chip px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-white/60 hover:text-purple-300 inline-block">${g.title}</a>
+      `).join('');
+
+            const episodes = data.episodeList || [];
+            const episodesHTML = episodes.length > 0 ? episodes.map((ep, i) => `
+        <a href="${ep.otakudesuUrl || '#'}" target="_blank" rel="noopener noreferrer"
+           class="episode-row flex items-center justify-between px-4 py-3 rounded-xl border border-white/5 glass-card animate-fade-in-up"
+           style="animation-delay: ${Math.min(i * 0.03, 1)}s;"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500/20 to-blue-500/20 flex items-center justify-center flex-shrink-0">
+              <span class="text-xs font-bold text-purple-300">${ep.eps || (i + 1)}</span>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-white/80">${ep.title}</p>
+              ${ep.date ? `<p class="text-[11px] text-white/30 mt-0.5">${ep.date}</p>` : ''}
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-white/20 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </a>
+      `).join('') : '<p class="text-sm text-white/30 text-center py-8">Belum ada episode tersedia</p>';
+
+            const recommendations = data.recommendedAnimeList || [];
+            const recsHTML = recommendations.length > 0 ? recommendations.map((r, i) => `
+        <a href="detail.html?id=${r.animeId}" class="anime-card glass-card rounded-2xl overflow-hidden cursor-pointer block animate-fade-in-up" style="animation-delay: ${i * 0.05}s;">
+          <div class="relative aspect-[3/4] overflow-hidden">
+            <img src="${r.poster}" alt="${r.title}" loading="lazy" class="card-img w-full h-full object-cover"
+              onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22><rect fill=%22%231e1e30%22 width=%22300%22 height=%22400%22/><text fill=%22%23ffffff30%22 font-family=%22sans-serif%22 font-size=%2216%22 text-anchor=%22middle%22 x=%22150%22 y=%22200%22>No Image</text></svg>'"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+          </div>
+          <div class="p-3">
+            <h3 class="text-xs font-semibold text-white/80 leading-snug line-clamp-2">${r.title}</h3>
+          </div>
+        </a>
+      `).join('') : '';
+
+            const infoItems = [
+                { label: 'Tipe', value: data.type },
+                { label: 'Status', value: data.status },
+                { label: 'Episode', value: data.episodes || '?' },
+                { label: 'Durasi', value: data.duration },
+                { label: 'Tayang', value: data.aired },
+                { label: 'Studios', value: data.studios },
+                { label: 'Skor', value: data.score },
+                { label: 'Produser', value: data.producers },
+            ].filter(item => item.value);
+
+            const infoHTML = infoItems.map(item => `
+        <div class="info-item pl-3 py-1">
+          <p class="text-[11px] text-white/30 uppercase tracking-wider mb-0.5">${item.label}</p>
+          <p class="text-sm font-medium text-white/80">${item.value}</p>
+        </div>
+      `).join('');
+
+            return `
+        <!-- Hero Banner -->
+        <section class="relative min-h-[60vh] md:min-h-[70vh] flex items-end overflow-hidden">
+          <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('${data.poster}'); filter: brightness(0.35) saturate(1.3) blur(2px); transform: scale(1.05);"></div>
+          <div class="absolute inset-0 hero-detail-gradient"></div>
+          <div class="absolute bottom-0 left-0 w-full h-48 hero-detail-gradient-bottom"></div>
+
+          <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 pt-28">
+            <div class="flex flex-col md:flex-row gap-6 md:gap-10 items-start">
+              <!-- Poster -->
+              <div class="w-48 md:w-64 flex-shrink-0 animate-fade-in-up">
+                <img src="${data.poster}" alt="${data.title}" class="w-full rounded-2xl poster-glow border border-white/10 object-cover"
+                  onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22><rect fill=%22%231e1e30%22 width=%22300%22 height=%22400%22/><text fill=%22%23ffffff30%22 font-family=%22sans-serif%22 font-size=%2216%22 text-anchor=%22middle%22 x=%22150%22 y=%22200%22>No Image</text></svg>'"
+                />
+              </div>
+
+              <!-- Info -->
+              <div class="flex-1 min-w-0 pb-4">
+                <!-- Title -->
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-2 animate-fade-in-up" style="animation-delay: 0.1s;">
+                  ${data.title}
+                </h1>
+                ${data.japanese ? `<p class="text-sm text-white/40 mb-4 animate-fade-in-up" style="animation-delay: 0.15s;">${data.japanese}</p>` : ''}
+
+                <!-- Badges Row -->
+                <div class="flex flex-wrap items-center gap-2 mb-5 animate-fade-in-up" style="animation-delay: 0.2s;">
+                  ${data.score ? `<span class="px-3 py-1 rounded-lg bg-yellow-500/20 border border-yellow-500/30 text-yellow-300 text-xs font-bold">⭐ ${data.score}</span>` : ''}
+                  ${data.status ? `<span class="px-3 py-1 rounded-lg ${statusColor(data.status)} text-white text-xs font-bold">${data.status}</span>` : ''}
+                  ${data.type ? `<span class="px-3 py-1 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-bold">${data.type}</span>` : ''}
+                  ${data.episodes ? `<span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-white/60 text-xs font-medium">${data.episodes} Episode</span>` : ''}
+                </div>
+
+                <!-- Genres -->
+                ${genreChips ? `<div class="flex flex-wrap gap-2 mb-6 animate-fade-in-up" style="animation-delay: 0.25s;">${genreChips}</div>` : ''}
+
+                <!-- Buttons -->
+                <div class="flex flex-wrap gap-3 animate-fade-in-up" style="animation-delay: 0.3s;">
+                  ${episodes.length > 0 ? `
+                  <a href="${episodes[episodes.length - 1]?.otakudesuUrl || '#'}" target="_blank" class="btn-neon inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl text-white font-semibold text-sm">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    Tonton Episode 1
+                  </a>` : ''}
+                  <a href="index.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/10 text-white/70 hover:text-white hover:border-white/20 hover:bg-white/5 font-semibold text-sm transition-all">
+                    ← Kembali
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Detail Body -->
+        <section class="relative z-10 py-12 md:py-16">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
+
+              <!-- Left: Synopsis + Episodes -->
+              <div class="lg:col-span-2 space-y-12">
+                <!-- Synopsis -->
+                <div class="animate-fade-in-up">
+                  <div class="flex items-center gap-3 mb-4">
+                    <span class="text-xl">📖</span>
+                    <h2 class="text-xl font-bold text-white">Sinopsis</h2>
+                  </div>
+                  <div class="section-line mb-4"></div>
+                  <div class="glass-card rounded-2xl p-5 md:p-6">
+                    <p class="text-sm text-white/60 leading-relaxed">${synopsisText}</p>
+                  </div>
+                </div>
+
+                <!-- Episode List -->
+                <div class="animate-fade-in-up" style="animation-delay: 0.1s;">
+                  <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                      <span class="text-xl">🎬</span>
+                      <h2 class="text-xl font-bold text-white">Daftar Episode</h2>
+                    </div>
+                    <span class="text-xs text-white/30 bg-white/5 px-3 py-1 rounded-full">${episodes.length} episode</span>
+                  </div>
+                  <div class="section-line mb-4"></div>
+                  <div class="space-y-2 max-h-[600px] overflow-y-auto pr-1" style="scrollbar-width: thin;">
+                    ${episodesHTML}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Info Sidebar -->
+              <div class="space-y-8">
+                <!-- Info Card -->
+                <div class="glass-card rounded-2xl p-5 md:p-6 animate-fade-in-up" style="animation-delay: 0.15s;">
+                  <div class="flex items-center gap-3 mb-4">
+                    <span class="text-xl">ℹ️</span>
+                    <h3 class="text-lg font-bold text-white">Informasi</h3>
+                  </div>
+                  <div class="space-y-3">
+                    ${infoHTML}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recommendations -->
+            ${recommendations.length > 0 ? `
+            <div class="mt-16 animate-fade-in-up" style="animation-delay: 0.2s;">
+              <div class="flex items-center gap-3 mb-4">
+                <span class="text-xl">💡</span>
+                <h2 class="text-xl font-bold text-white">Rekomendasi Untukmu</h2>
+              </div>
+              <div class="section-line mb-6"></div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                ${recsHTML}
+              </div>
+            </div>` : ''}
+          </div>
+        </section>
+      `;
+        }
+
+        // Fetch and render
+        async function loadAnimeDetail() {
+            const animeId = getAnimeId();
+            if (!animeId) {
+                loadingStateEl.classList.add('hidden');
+                errorStateEl.classList.remove('hidden');
+                return;
+            }
+
+            loadingStateEl.classList.remove('hidden');
+            errorStateEl.classList.add('hidden');
+            detailContent.classList.add('hidden');
+            detailContent.innerHTML = '';
+
+            try {
+                const res = await fetch(`${API_BASE}/anime/${encodeURIComponent(animeId)}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                if (json.status !== 'success' || !json.data) throw new Error('Invalid response');
+
+                const data = json.data;
+
+                // Update page title
+                document.title = `${data.title} — AniVerse`;
+
+                // Render
+                loadingStateEl.classList.add('hidden');
+                detailContent.innerHTML = renderDetail(data);
+                detailContent.classList.remove('hidden');
+
+            } catch (err) {
+                console.error('Detail fetch error:', err);
+                loadingStateEl.classList.add('hidden');
+                errorStateEl.classList.remove('hidden');
+            }
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', loadAnimeDetail);
+    </script>
+
+</body>
+
+</html>

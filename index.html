@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AniVerse — Streaming Anime Terbaik</title>
+    <meta name="description"
+        content="AniVerse — Tempat nonton anime terbaru, trending, dan terlengkap. Update setiap hari dengan kualitas terbaik." />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { outfit: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        dark: { 900: '#0a0a0f', 800: '#0f0f1a', 700: '#161625', 600: '#1e1e30', 500: '#28283d' },
+                        neon: { purple: '#a855f7', blue: '#3b82f6', pink: '#ec4899', cyan: '#06b6d4' },
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0a0a0f;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #a855f7, #3b82f6);
+            border-radius: 10px;
+        }
+
+        .glass {
+            background: rgba(15, 15, 26, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(168, 85, 247, 0.12);
+        }
+
+        .glass-card {
+            background: rgba(22, 22, 37, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(168, 85, 247, 0.1);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #a855f7, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-neon {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.35), 0 0 60px rgba(168, 85, 247, 0.1);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .btn-neon:hover {
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.55), 0 0 80px rgba(168, 85, 247, 0.2);
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .anime-card {
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .anime-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(168, 85, 247, 0.2), 0 0 30px rgba(168, 85, 247, 0.1);
+            border-color: rgba(168, 85, 247, 0.35);
+        }
+
+        .anime-card:hover .card-img {
+            transform: scale(1.12);
+        }
+
+        .anime-card:hover .card-overlay {
+            opacity: 1;
+        }
+
+        .anime-card:hover .card-play-btn {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .card-img {
+            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .card-overlay {
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .card-play-btn {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.7);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .hero-gradient {
+            background: linear-gradient(to right, rgba(10, 10, 15, 1) 0%, rgba(10, 10, 15, 0.95) 25%, rgba(10, 10, 15, 0.7) 50%, rgba(10, 10, 15, 0.3) 75%, rgba(10, 10, 15, 0.05) 100%);
+        }
+
+        .hero-gradient-bottom {
+            background: linear-gradient(to top, rgba(10, 10, 15, 1) 0%, transparent 100%);
+        }
+
+        .ambient-glow {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #1e1e30 25%, #28283d 50%, #1e1e30 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .section-line {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #a855f7, #3b82f6);
+            border-radius: 2px;
+        }
+
+        .badge-episode {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.9), rgba(124, 58, 237, 0.9));
+        }
+
+        .badge-day {
+            background: rgba(6, 182, 212, 0.85);
+        }
+
+        .search-bar:focus-within {
+            box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.4);
+            border-color: rgba(168, 85, 247, 0.5);
+        }
+
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+
+        .nav-link {
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #a855f7, #3b82f6);
+            transition: width 0.3s ease;
+            border-radius: 1px;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .pulse-dot {
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.5);
+            }
+        }
+
+        /* ===== HERO CAROUSEL ===== */
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hero-slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 2;
+        }
+
+        .hero-slide .slide-bg {
+            transition: transform 10s ease-out;
+            transform: scale(1);
+        }
+
+        .hero-slide.active .slide-bg {
+            transform: scale(1.08);
+        }
+
+        .hero-slide .slide-content>div {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease 0.25s, transform 0.7s ease 0.25s;
+        }
+
+        .hero-slide.active .slide-content>div {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .carousel-arrow {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(10, 10, 15, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 30;
+        }
+
+        .carousel-arrow:hover {
+            background: rgba(168, 85, 247, 0.4);
+            border-color: rgba(168, 85, 247, 0.5);
+            color: white;
+            transform: scale(1.15);
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.3);
+        }
+
+        .carousel-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            padding: 0;
+        }
+
+        .carousel-dot.active {
+            width: 32px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #a855f7, #3b82f6);
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
+        }
+
+        .carousel-dot:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.3);
+        }
+
+        .carousel-progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #a855f7, #3b82f6, #06b6d4);
+            z-index: 30;
+            border-radius: 0 2px 2px 0;
+        }
+    </style>
+</head>
+
+<body class="font-outfit">
+
+    <!-- Ambient Glows -->
+    <div class="ambient-glow" style="top: -100px; left: -100px; background: #a855f7;"></div>
+    <div class="ambient-glow" style="top: 50%; right: -150px; background: #3b82f6;"></div>
+    <div class="ambient-glow" style="bottom: -100px; left: 30%; background: #06b6d4;"></div>
+
+    <!-- ========== NAVBAR ========== -->
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-50 glass transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 lg:h-[72px]">
+                <a href="index.html" class="flex items-center gap-2 group">
+                    <div
+                        class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center shadow-lg shadow-purple-500/20 group-hover:shadow-purple-500/40 transition-shadow">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                    </div>
+                    <span class="text-xl font-extrabold gradient-text tracking-tight">AniVerse</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html"
+                        class="nav-link text-sm font-medium text-white/90 hover:text-white transition-colors">Home</a>
+                    <a href="search.html"
+                        class="nav-link text-sm font-medium text-white/50 hover:text-white transition-colors">Search</a>
+                    <a href="#update"
+                        class="nav-link text-sm font-medium text-white/50 hover:text-white transition-colors">Trending</a>
+                </div>
+                <div class="hidden md:flex items-center gap-3">
+                    <form id="navSearchForm"
+                        class="search-bar flex items-center gap-2 bg-dark-700/80 border border-white/5 rounded-full px-4 py-2 transition-all duration-300">
+                        <svg class="w-4 h-4 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="Cari anime..."
+                            class="bg-transparent border-none outline-none text-sm text-white/80 placeholder-white/30 w-44 focus:w-56 transition-all duration-300" />
+                    </form>
+                </div>
+                <button id="menuBtn" class="md:hidden flex flex-col gap-1.5 p-2 group" aria-label="Toggle menu">
+                    <span class="w-6 h-0.5 bg-white/70 rounded-full transition-all group-hover:bg-purple-400"></span>
+                    <span class="w-4 h-0.5 bg-white/70 rounded-full transition-all group-hover:bg-purple-400"></span>
+                    <span class="w-5 h-0.5 bg-white/70 rounded-full transition-all group-hover:bg-purple-400"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu fixed top-0 right-0 w-72 h-full z-[60] glass flex flex-col">
+        <div class="flex items-center justify-between p-5 border-b border-white/5">
+            <span class="text-lg font-bold gradient-text">Menu</span>
+            <button id="closeMenuBtn"
+                class="w-8 h-8 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 transition-colors"
+                aria-label="Close menu">
+                <svg class="w-5 h-5 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="flex flex-col gap-1 p-4">
+            <a href="index.html"
+                class="px-4 py-3 rounded-xl text-white/90 hover:bg-purple-500/10 hover:text-purple-400 transition-all font-medium">🏠
+                Home</a>
+            <a href="search.html"
+                class="px-4 py-3 rounded-xl text-white/50 hover:bg-purple-500/10 hover:text-purple-400 transition-all font-medium">🔍
+                Search</a>
+            <a href="#update"
+                class="px-4 py-3 rounded-xl text-white/50 hover:bg-purple-500/10 hover:text-purple-400 transition-all font-medium"
+                onclick="closeMobileMenu()">🔥 Trending</a>
+        </div>
+        <div class="px-4 mt-2">
+            <form id="mobileSearchForm"
+                class="search-bar flex items-center gap-2 bg-dark-700/80 border border-white/5 rounded-full px-4 py-2.5">
+                <svg class="w-4 h-4 text-white/30 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input type="text" id="mobileSearchInput" placeholder="Cari anime..."
+                    class="bg-transparent border-none outline-none text-sm text-white/80 placeholder-white/30 w-full" />
+            </form>
+        </div>
+    </div>
+    <div id="menuOverlay"
+        class="fixed inset-0 bg-black/60 z-[55] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+
+    <!-- ========== HERO CAROUSEL ========== -->
+    <section id="heroSection" class="relative overflow-hidden" style="height: 100vh; min-height: 600px;"
+        aria-label="Featured Anime">
+
+        <!-- Slides rendered by JS -->
+        <div id="heroSlides" class="relative w-full h-full"></div>
+
+        <!-- Loading Skeleton -->
+        <div id="heroSkeleton" class="absolute inset-0 flex items-center z-10">
+            <div class="absolute inset-0 bg-dark-800"></div>
+            <div class="absolute inset-0 hero-gradient"></div>
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+                <div class="max-w-2xl space-y-4">
+                    <div class="skeleton h-7 w-44 rounded-full"></div>
+                    <div class="skeleton h-14 w-[80%] rounded-lg"></div>
+                    <div class="skeleton h-5 w-full rounded"></div>
+                    <div class="skeleton h-5 w-3/4 rounded"></div>
+                    <div class="flex gap-4 pt-2">
+                        <div class="skeleton h-12 w-44 rounded-xl"></div>
+                        <div class="skeleton h-12 w-32 rounded-xl"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Left Arrow -->
+        <button id="heroPrev" class="carousel-arrow absolute left-5 md:left-10 top-1/2 -translate-y-1/2 hidden"
+            aria-label="Previous">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+        </button>
+
+        <!-- Right Arrow -->
+        <button id="heroNext" class="carousel-arrow absolute right-5 md:right-10 top-1/2 -translate-y-1/2 hidden"
+            aria-label="Next">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+        </button>
+
+        <!-- Bottom Controls: Counter + Dots -->
+        <div id="heroControls" class="absolute bottom-7 left-1/2 -translate-x-1/2 z-30 hidden">
+            <div class="flex items-center gap-4 px-5 py-2.5 rounded-full glass">
+                <span id="heroCounter" class="text-xs font-bold text-white/50 tabular-nums tracking-wider"></span>
+                <div id="heroDots" class="flex items-center gap-2.5"></div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="heroProgress" class="carousel-progress-bar" style="width: 0%;"></div>
+    </section>
+
+
+    <!-- ========== UPDATE TERBARU ========== -->
+    <section id="update" class="relative z-10 py-16 md:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-end justify-between mb-10">
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="text-2xl">🔥</span>
+                        <h2 class="text-2xl md:text-3xl font-bold text-white">Update Terbaru</h2>
+                    </div>
+                    <div class="section-line mt-2"></div>
+                    <p class="text-sm text-white/40 mt-3">Anime ongoing dengan episode terbaru untukmu</p>
+                </div>
+                <a href="#"
+                    class="hidden sm:inline-flex items-center gap-1.5 text-sm text-purple-400 hover:text-purple-300 transition-colors font-medium">
+                    Lihat Semua
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
+            </div>
+            <div id="ongoingGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+            </div>
+            <div id="ongoingError" class="hidden flex-col items-center justify-center py-20 text-center">
+                <div class="w-20 h-20 rounded-full bg-red-500/10 flex items-center justify-center mb-5">
+                    <svg class="w-10 h-10 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h3 class="text-lg font-semibold text-white mb-2">Gagal Memuat Data</h3>
+                <p class="text-sm text-white/40 mb-6 max-w-sm">Terjadi kesalahan. Periksa koneksi internetmu.</p>
+                <button onclick="fetchAnimeData()"
+                    class="btn-neon px-6 py-2.5 rounded-xl text-white text-sm font-semibold">🔄 Coba Lagi</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== COMPLETED ========== -->
+    <section id="completed" class="relative z-10 pb-16 md:pb-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-end justify-between mb-10">
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="text-2xl">✅</span>
+                        <h2 class="text-2xl md:text-3xl font-bold text-white">Selesai Tayang</h2>
+                    </div>
+                    <div class="section-line mt-2"></div>
+                    <p class="text-sm text-white/40 mt-3">Anime yang sudah tamat dan siap marathon</p>
+                </div>
+            </div>
+            <div id="completedGrid"
+                class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6"></div>
+            <div id="completedError" class="hidden flex-col items-center justify-center py-20 text-center">
+                <div class="w-20 h-20 rounded-full bg-red-500/10 flex items-center justify-center mb-5">
+                    <svg class="w-10 h-10 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h3 class="text-lg font-semibold text-white mb-2">Gagal Memuat Data</h3>
+                <button onclick="fetchAnimeData()"
+                    class="btn-neon px-6 py-2.5 rounded-xl text-white text-sm font-semibold">🔄 Coba Lagi</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="relative z-10 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-2">
+                    <div
+                        class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold gradient-text">AniVerse</span>
+                </div>
+                <p class="text-xs text-white/30 text-center">&copy; 2026 AniVerse. Data dari <a
+                        href="https://www.sankavollerei.com" target="_blank"
+                        class="text-purple-400/60 hover:text-purple-400 transition-colors">sankavollerei.com</a></p>
+                <div class="flex items-center gap-4">
+                    <a href="#" class="text-white/30 hover:text-purple-400 transition-colors"><svg class="w-5 h-5"
+                            fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z" />
+                        </svg></a>
+                    <a href="#" class="text-white/30 hover:text-purple-400 transition-colors"><svg class="w-5 h-5"
+                            fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z" />
+                        </svg></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script>
+        const API_URL = 'https://www.sankavollerei.com/anime/home';
+
+        // DOM
+        const $ = id => document.getElementById(id);
+        const ongoingGrid = $('ongoingGrid');
+        const completedGrid = $('completedGrid');
+        const ongoingError = $('ongoingError');
+        const completedError = $('completedError');
+        const heroSlides = $('heroSlides');
+        const heroSkeleton = $('heroSkeleton');
+        const heroPrev = $('heroPrev');
+        const heroNext = $('heroNext');
+        const heroDots = $('heroDots');
+        const heroControls = $('heroControls');
+        const heroCounter = $('heroCounter');
+        const heroProgress = $('heroProgress');
+        const menuBtn = $('menuBtn');
+        const closeMenuBtn = $('closeMenuBtn');
+        const mobileMenu = $('mobileMenu');
+        const menuOverlay = $('menuOverlay');
+        const searchInput = $('searchInput');
+        const mobileSearchInput = $('mobileSearchInput');
+        const navSearchForm = $('navSearchForm');
+        const mobileSearchForm = $('mobileSearchForm');
+
+        // ===== MOBILE MENU =====
+        function openMobileMenu() {
+            mobileMenu.classList.add('open');
+            menuOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            menuOverlay.classList.add('opacity-100', 'pointer-events-auto');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMobileMenu() {
+            mobileMenu.classList.remove('open');
+            menuOverlay.classList.add('opacity-0', 'pointer-events-none');
+            menuOverlay.classList.remove('opacity-100', 'pointer-events-auto');
+            document.body.style.overflow = '';
+        }
+        menuBtn.addEventListener('click', openMobileMenu);
+        closeMenuBtn.addEventListener('click', closeMobileMenu);
+        menuOverlay.addEventListener('click', closeMobileMenu);
+
+        // ===== SEARCH =====
+        function handleSearch(e) {
+            e.preventDefault();
+            const q = (searchInput.value || mobileSearchInput.value).trim();
+            if (q) window.location.href = `search.html?q=${encodeURIComponent(q)}`;
+        }
+        navSearchForm.addEventListener('submit', handleSearch);
+        mobileSearchForm.addEventListener('submit', handleSearch);
+
+        // ===== SKELETONS =====
+        function createSkeletonCard() {
+            return `<div class="glass-card rounded-2xl overflow-hidden"><div class="skeleton aspect-[3/4] w-full"></div><div class="p-3 space-y-2"><div class="skeleton h-4 w-3/4 rounded"></div><div class="skeleton h-3 w-1/2 rounded"></div></div></div>`;
+        }
+        function renderSkeletons(container, count = 10) {
+            container.innerHTML = Array(count).fill('').map(() => createSkeletonCard()).join('');
+        }
+
+        // ===== ANIME CARD =====
+        function createAnimeCard(anime, index) {
+            const delay = (index % 10) * 0.05;
+            return `
+        <a href="detail.html?id=${anime.animeId}" class="anime-card glass-card rounded-2xl overflow-hidden cursor-pointer block animate-fade-in-up" style="animation-delay: ${delay}s;">
+          <div class="relative aspect-[3/4] overflow-hidden">
+            <img src="${anime.poster}" alt="${anime.title}" loading="lazy" class="card-img w-full h-full object-cover"
+              onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22><rect fill=%22%231e1e30%22 width=%22300%22 height=%22400%22/><text fill=%22%23ffffff30%22 font-family=%22sans-serif%22 font-size=%2216%22 text-anchor=%22middle%22 x=%22150%22 y=%22200%22>No Image</text></svg>'" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+            <div class="card-overlay absolute inset-0 bg-purple-500/10"></div>
+            <div class="card-play-btn absolute top-1/2 left-1/2 w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/20">
+              <svg class="w-5 h-5 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            ${anime.episodes ? `<div class="absolute top-2.5 left-2.5"><span class="badge-episode text-[10px] font-bold text-white px-2.5 py-1 rounded-lg shadow-lg">EP ${anime.episodes}</span></div>` : ''}
+            ${anime.releaseDay ? `<div class="absolute top-2.5 right-2.5"><span class="badge-day text-[10px] font-bold text-white px-2 py-1 rounded-lg">${anime.releaseDay}</span></div>` : ''}
+            ${anime.latestReleaseDate ? `<div class="absolute bottom-2.5 right-2.5"><span class="text-[10px] font-medium text-white/70 bg-black/50 px-2 py-0.5 rounded-md backdrop-blur-sm">${anime.latestReleaseDate}</span></div>` : ''}
+          </div>
+          <div class="p-3"><h3 class="text-sm font-semibold text-white/90 leading-snug line-clamp-2">${anime.title}</h3></div>
+        </a>`;
+        }
+
+        function renderAnimeGrid(container, list) {
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full flex flex-col items-center py-16 text-center"><div class="text-4xl mb-3">😕</div><p class="text-white/40 text-sm">Tidak ada anime</p></div>`;
+                return;
+            }
+            container.innerHTML = list.map((a, i) => createAnimeCard(a, i)).join('');
+        }
+
+        // ================================================================
+        //  HERO CAROUSEL
+        // ================================================================
+        const HERO_COUNT = 5;
+        const AUTO_PLAY_INTERVAL = 6000;
+        let currentSlide = 0;
+        let slideCount = 0;
+        let autoTimer = null;
+        let progressTimer = null;
+        let touchStartX = 0;
+
+        function buildSlideHTML(anime, idx) {
+            return `
+        <div class="hero-slide ${idx === 0 ? 'active' : ''}" data-idx="${idx}" style="position:absolute;inset:0;display:flex;align-items:center;">
+          <div class="slide-bg absolute inset-0 bg-cover bg-center" style="background-image:url('${anime.poster}');filter:brightness(0.4) saturate(1.3);"></div>
+          <div class="absolute inset-0 hero-gradient"></div>
+          <div class="absolute bottom-0 left-0 w-full h-44 hero-gradient-bottom"></div>
+          <div class="slide-content relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/15 border border-purple-500/20 mb-5">
+                <span class="w-2 h-2 rounded-full bg-green-400 pulse-dot"></span>
+                <span class="text-xs font-semibold text-purple-300 uppercase tracking-wider">Trending Sekarang</span>
+              </div>
+              <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-4">${anime.title}</h1>
+              <p class="text-sm sm:text-base text-white/50 leading-relaxed mb-7 max-w-lg">Nikmati <strong class="text-white/80">${anime.title}</strong> dengan subtitle Indonesia. Episode terbaru tersedia sekarang.</p>
+              <div class="flex flex-wrap gap-3 mb-8">
+                <a href="detail.html?id=${anime.animeId}" class="btn-neon inline-flex items-center gap-2.5 px-6 py-3 rounded-xl text-white font-semibold text-sm">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  Tonton Sekarang
+                </a>
+                <a href="detail.html?id=${anime.animeId}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-white/10 text-white/60 hover:text-white hover:border-white/20 hover:bg-white/5 font-semibold text-sm transition-all">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  Detail
+                </a>
+              </div>
+              <div class="flex gap-6 sm:gap-8">
+                <div><div class="text-xl sm:text-2xl font-bold text-white">${anime.episodes || '—'}</div><div class="text-[11px] text-white/35 mt-0.5">Episode</div></div>
+                <div><div class="text-xl sm:text-2xl font-bold text-white">${anime.releaseDay || '—'}</div><div class="text-[11px] text-white/35 mt-0.5">Hari Rilis</div></div>
+                <div><div class="text-xl sm:text-2xl font-bold text-white">${anime.latestReleaseDate || '—'}</div><div class="text-[11px] text-white/35 mt-0.5">Update</div></div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+        }
+
+        function initCarousel(animeList) {
+            const items = animeList.slice(0, HERO_COUNT);
+            slideCount = items.length;
+            if (slideCount === 0) return;
+
+            // Render slides
+            heroSlides.innerHTML = items.map((a, i) => buildSlideHTML(a, i)).join('');
+            heroSkeleton.style.display = 'none';
+
+            // Render dots
+            heroDots.innerHTML = items.map((_, i) =>
+                `<button class="carousel-dot ${i === 0 ? 'active' : ''}" data-idx="${i}" aria-label="Slide ${i + 1}"></button>`
+            ).join('');
+
+            // Show controls
+            heroControls.classList.remove('hidden');
+            heroPrev.classList.remove('hidden');
+            heroNext.classList.remove('hidden');
+            updateCounter();
+
+            // Arrow clicks
+            heroPrev.addEventListener('click', () => { goToSlide(currentSlide - 1); resetAuto(); });
+            heroNext.addEventListener('click', () => { goToSlide(currentSlide + 1); resetAuto(); });
+
+            // Dot clicks
+            heroDots.addEventListener('click', (e) => {
+                const dot = e.target.closest('.carousel-dot');
+                if (dot) { goToSlide(+dot.dataset.idx); resetAuto(); }
+            });
+
+            // Touch swipe
+            const section = $('heroSection');
+            section.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+            section.addEventListener('touchend', e => {
+                const diff = touchStartX - e.changedTouches[0].screenX;
+                if (Math.abs(diff) > 50) {
+                    goToSlide(currentSlide + (diff > 0 ? 1 : -1));
+                    resetAuto();
+                }
+            });
+
+            // Keyboard
+            document.addEventListener('keydown', e => {
+                if (e.key === 'ArrowLeft') { goToSlide(currentSlide - 1); resetAuto(); }
+                if (e.key === 'ArrowRight') { goToSlide(currentSlide + 1); resetAuto(); }
+            });
+
+            // Auto-play with pause on hover
+            section.addEventListener('mouseenter', stopAuto);
+            section.addEventListener('mouseleave', startAuto);
+            startAuto();
+        }
+
+        function goToSlide(idx) {
+            if (idx < 0) idx = slideCount - 1;
+            if (idx >= slideCount) idx = 0;
+
+            const slides = heroSlides.querySelectorAll('.hero-slide');
+            const dots = heroDots.querySelectorAll('.carousel-dot');
+
+            slides[currentSlide]?.classList.remove('active');
+            dots[currentSlide]?.classList.remove('active');
+            currentSlide = idx;
+            slides[currentSlide]?.classList.add('active');
+            dots[currentSlide]?.classList.add('active');
+            updateCounter();
+        }
+
+        function updateCounter() {
+            heroCounter.textContent = `${String(currentSlide + 1).padStart(2, '0')} / ${String(slideCount).padStart(2, '0')}`;
+        }
+
+        function startAuto() {
+            stopAuto();
+            let elapsed = 0;
+            const tick = 40;
+            heroProgress.style.transition = 'none';
+            heroProgress.style.width = '0%';
+
+            progressTimer = setInterval(() => {
+                elapsed += tick;
+                heroProgress.style.transition = 'width 40ms linear';
+                heroProgress.style.width = (elapsed / AUTO_PLAY_INTERVAL * 100) + '%';
+            }, tick);
+
+            autoTimer = setTimeout(() => {
+                goToSlide(currentSlide + 1);
+                startAuto();
+            }, AUTO_PLAY_INTERVAL);
+        }
+
+        function stopAuto() {
+            clearTimeout(autoTimer);
+            clearInterval(progressTimer);
+            heroProgress.style.transition = 'none';
+            heroProgress.style.width = '0%';
+        }
+
+        function resetAuto() { stopAuto(); startAuto(); }
+
+        // ================================================================
+        //  FETCH DATA
+        // ================================================================
+        async function fetchAnimeData() {
+            renderSkeletons(ongoingGrid, 10);
+            renderSkeletons(completedGrid, 10);
+            ongoingError.classList.add('hidden'); ongoingError.classList.remove('flex');
+            completedError.classList.add('hidden'); completedError.classList.remove('flex');
+
+            try {
+                const res = await fetch(API_URL);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                if (json.status !== 'success' || !json.data) throw new Error('Invalid response');
+
+                const allOngoing = json.data.ongoing?.animeList || [];
+                const allCompleted = json.data.completed?.animeList || [];
+
+                // Init carousel
+                if (allOngoing.length > 0) initCarousel(allOngoing);
+
+                renderAnimeGrid(ongoingGrid, allOngoing);
+                renderAnimeGrid(completedGrid, allCompleted);
+
+            } catch (err) {
+                console.error('Fetch error:', err);
+                ongoingGrid.innerHTML = '';
+                completedGrid.innerHTML = '';
+                ongoingError.classList.remove('hidden'); ongoingError.classList.add('flex');
+                completedError.classList.remove('hidden'); completedError.classList.add('flex');
+                heroSkeleton.innerHTML = `
+          <div class="absolute inset-0 bg-dark-800"></div>
+          <div class="relative z-10 flex flex-col items-center justify-center h-full text-center px-4">
+            <div class="text-5xl mb-4 opacity-50">😵</div>
+            <h2 class="text-2xl font-bold text-white mb-2">Gagal Memuat</h2>
+            <p class="text-white/40 text-sm">Silakan muat ulang halaman.</p>
+          </div>`;
+            }
+        }
+
+        // ===== NAVBAR SCROLL =====
+        window.addEventListener('scroll', () => {
+            const navbar = $('navbar');
+            navbar.style.borderBottom = window.scrollY > 100 ? '1px solid rgba(168, 85, 247, 0.08)' : 'none';
+        });
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', fetchAnimeData);
+    </script>
+</body>
+
+</html>
